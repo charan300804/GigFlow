@@ -4,6 +4,8 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](https://opensource.org/licenses/MIT)
 
 
+
+
 GigFlow is a premium, state-of-the-art freelance and gig marketplace that connects clients looking for talent with professional freelancers looking for work. Built with a robust modern technology stack, it supports real-time notifications via Socket.io, unified state management via Redux Toolkit, and secure token-based authentication.
 
 ---
