@@ -34,7 +34,7 @@ const Register = () => {
             dispatch(registerSuccess(response.data.user));
             navigate('/');
         } catch (err) {
-            const errorMessage = err.response?.data?.error || 'Registration failed';
+            const errorMessage = err.response?.data?.error || err.response?.data?.message || 'Registration failed';
             dispatch(registerFailure(errorMessage));
         }
     };

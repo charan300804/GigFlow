@@ -32,7 +32,7 @@ const Login = () => {
             dispatch(loginSuccess(response.data.user));
             navigate('/');
         } catch (err) {
-            const errorMessage = err.response?.data?.message || 'Login failed';
+            const errorMessage = err.response?.data?.error || err.response?.data?.message || 'Login failed';
             dispatch(loginFailure(errorMessage));
         }
     };

@@ -17,8 +17,9 @@ const BidList = ({ bids, gigId, onHireSuccess }) => {
                 onHireSuccess(bidId);
             }
         } catch (err) {
-            dispatch(hireFreelancerFailure(err.response?.data?.message || 'Failed to hire freelancer'));
-            alert('Failed to hire');
+            const errMsg = err.response?.data?.error || err.response?.data?.message || 'Failed to hire freelancer';
+            dispatch(hireFreelancerFailure(errMsg));
+            alert(errMsg);
         }
     };
 

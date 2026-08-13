@@ -1,10 +1,24 @@
 const Gig = require('../models/Gig');
+const Bid = require('../models/Bid');
 
 // @desc    Create new gig
 // @route   POST /api/gigs
 // @access  Private
 exports.createGig = async (req, res, next) => {
     try {
+        if (req.user.role !== 'client') {
+            return res.status(403).json({ success: false, error: 'Only clients can create gigs' });
+        }
+
+        const { title, description, budget } = req.body;
+        if (!title || !description || budget === undefined) {
+            return res.status(400).json({ success: false, error: 'Please provide title, description, and budget' });
+        }
+
+        if (Number(budget) <= 0) {
+            return res.status(400).json({ success: false, error: 'Budget must be greater than 0' });
+        }
+
         req.body.ownerId = req.user.id; // Add user to body
 
         const gig = await Gig.create(req.body);
@@ -37,9 +51,12 @@ exports.getGigs = async (req, res, next) => {
         // Only return open gigs
         let findQuery = { status: 'open' };
 
-        // Optional Search by Title
+        // Optional Search by Title or Description
         if (req.query.search) {
-            findQuery.title = { $regex: req.query.search, $options: 'i' };
+            findQuery.$or = [
+                { title: { $regex: req.query.search, $options: 'i' } },
+                { description: { $regex: req.query.search, $options: 'i' } }
+            ];
         }
 
         query = Gig.find(findQuery).populate('ownerId', 'name email');
@@ -82,12 +99,20 @@ exports.getGig = async (req, res, next) => {
 // @access  Private
 exports.getMyGigs = async (req, res, next) => {
     try {
-        const gigs = await Gig.find({ ownerId: req.user.id }).populate('ownerId', 'name email');
+        const gigs = await Gig.find({ ownerId: req.user.id }).populate('ownerId', 'name email').lean();
+        const gigIds = gigs.map(g => g._id);
+        const bids = await Bid.find({ gigId: { $in: gigIds } }).lean();
+
+        // Attach bids to each gig object for dashboard stats
+        const gigsWithBids = gigs.map(gig => ({
+            ...gig,
+            bids: bids.filter(bid => bid.gigId.toString() === gig._id.toString())
+        }));
 
         res.status(200).json({
             success: true,
-            count: gigs.length,
-            data: gigs
+            count: gigsWithBids.length,
+            data: gigsWithBids
         });
     } catch (err) {
         next(err);

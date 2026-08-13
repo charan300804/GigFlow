@@ -4,7 +4,9 @@ const User = require('../models/User');
 exports.protect = async (req, res, next) => {
     let token;
 
-    if (req.cookies && req.cookies.token) {
+    if (req.headers.authorization && req.headers.authorization.startsWith('Bearer')) {
+        token = req.headers.authorization.split(' ')[1];
+    } else if (req.cookies && req.cookies.token) {
         token = req.cookies.token;
     }
 
@@ -14,9 +16,13 @@ exports.protect = async (req, res, next) => {
 
     try {
         // Verify token
-        const decoded = jwt.verify(token, process.env.JWT_SECRET);
+        const decoded = jwt.verify(token, process.env.JWT_SECRET || 'secret1234567890');
 
         req.user = await User.findById(decoded.id);
+
+        if (!req.user) {
+            return res.status(401).json({ success: false, error: 'User no longer exists' });
+        }
 
         next();
     } catch (err) {

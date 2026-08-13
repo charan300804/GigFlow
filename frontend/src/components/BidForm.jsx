@@ -20,7 +20,7 @@ const BidForm = ({ gigId }) => {
             dispatch(addBidSuccess(response.data.data));
             setFormData({ price: '', message: '' });
         } catch (err) {
-            dispatch(addBidFailure(err.response?.data?.message || 'Failed to place bid'));
+            dispatch(addBidFailure(err.response?.data?.error || err.response?.data?.message || 'Failed to place bid'));
         }
     };
 

@@ -14,9 +14,18 @@ const GigCard = ({ gig }) => {
                             {gig.ownerId?.name || 'Unknown Client'}
                         </span>
                     </div>
-                    <span className="bg-green-50 text-green-700 px-3 py-1 rounded-full text-xs font-bold tracking-wide">
-                        ${gig.budget}
-                    </span>
+                    <div className="flex items-center space-x-2">
+                        <span className="bg-green-50 text-green-700 px-3 py-1 rounded-full text-xs font-bold tracking-wide">
+                            ${gig.budget}
+                        </span>
+                        {gig.status && (
+                            <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                                gig.status === 'assigned' ? 'bg-blue-100 text-blue-800' : 'bg-emerald-100 text-emerald-800'
+                            }`}>
+                                {gig.status}
+                            </span>
+                        )}
+                    </div>
                 </div>
 
                 <Link to={`/gigs/${gig._id}`} className="block group-hover:text-primary-600 transition-colors">

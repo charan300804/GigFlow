@@ -16,19 +16,12 @@ const Home = () => {
         const loadGigs = async () => {
             dispatch(fetchGigsStart());
             try {
-                const response = await api.get('/gigs');
-                const allGigs = response.data.data || [];
-
-                // If client, show only their gigs. If freelancer, show all gigs
                 if (user?.role === 'client') {
-                    const myGigs = allGigs.filter(gig => {
-                        const ownerIdStr = gig.ownerId?._id || gig.ownerId;
-                        return ownerIdStr === user._id;
-                    });
-                    dispatch(fetchGigsSuccess(myGigs));
+                    const response = await api.get('/gigs/my-gigs');
+                    dispatch(fetchGigsSuccess(response.data.data || []));
                 } else {
-                    // Freelancers see all gigs
-                    dispatch(fetchGigsSuccess(allGigs));
+                    const response = await api.get('/gigs');
+                    dispatch(fetchGigsSuccess(response.data.data || []));
                 }
             } catch (err) {
                 dispatch(fetchGigsFailure(err.message));

@@ -27,7 +27,7 @@ const CreateGig = () => {
             dispatch(createGigSuccess(response.data));
             navigate('/');
         } catch (err) {
-            const errorMessage = err.response?.data?.message || 'Failed to create gig';
+            const errorMessage = err.response?.data?.error || err.response?.data?.message || 'Failed to create gig';
             dispatch(createGigFailure(errorMessage));
         }
     };

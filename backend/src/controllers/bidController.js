@@ -8,7 +8,19 @@ const { getIo } = require('../config/socket');
 // @access  Private
 exports.createBid = async (req, res, next) => {
     try {
+        if (req.user.role !== 'freelancer') {
+            return res.status(403).json({ success: false, error: 'Only freelancers can submit bids' });
+        }
+
         const { gigId, message, price } = req.body;
+
+        if (!gigId || !message || price === undefined) {
+            return res.status(400).json({ success: false, error: 'Please provide gigId, message, and price' });
+        }
+
+        if (Number(price) <= 0) {
+            return res.status(400).json({ success: false, error: 'Bid price must be greater than 0' });
+        }
 
         const gig = await Gig.findById(gigId);
         if (!gig) {
@@ -23,6 +35,12 @@ exports.createBid = async (req, res, next) => {
         // Prevent owner from bidding
         if (gig.ownerId.toString() === req.user.id) {
             return res.status(400).json({ success: false, error: 'Cannot bid on your own gig' });
+        }
+
+        // Prevent duplicate bidding by the same freelancer
+        const existingBid = await Bid.findOne({ gigId, freelancerId: req.user.id });
+        if (existingBid) {
+            return res.status(400).json({ success: false, error: 'You have already submitted a bid for this gig' });
         }
 
         const bid = await Bid.create({
@@ -73,63 +91,55 @@ exports.getBidsForGig = async (req, res, next) => {
 // @route   PATCH /api/bids/:bidId/hire
 // @access  Private
 exports.hireFreelancer = async (req, res, next) => {
-    const session = await mongoose.startSession();
-    session.startTransaction();
-
     try {
-        const bid = await Bid.findById(req.params.bidId).session(session);
+        const bid = await Bid.findById(req.params.bidId);
         if (!bid) {
-            await session.abortTransaction();
-            session.endSession();
             return res.status(404).json({ success: false, error: 'Bid not found' });
         }
 
-        const gig = await Gig.findById(bid.gigId).session(session);
+        const gig = await Gig.findById(bid.gigId);
         if (!gig) {
-            await session.abortTransaction();
-            session.endSession();
             return res.status(404).json({ success: false, error: 'Gig not found' });
         }
 
         // Verify ownership
         if (gig.ownerId.toString() !== req.user.id) {
-            await session.abortTransaction();
-            session.endSession();
             return res.status(403).json({ success: false, error: 'Not authorized to hire for this gig' });
         }
 
         if (gig.status !== 'open') {
-            await session.abortTransaction();
-            session.endSession();
             return res.status(400).json({ success: false, error: 'Gig is already assigned or closed' });
         }
 
-        // 1. Update Gig Status
-        gig.status = 'assigned';
-        await gig.save({ session });
+        // 1. Atomic Update Gig Status
+        const updatedGig = await Gig.findOneAndUpdate(
+            { _id: gig._id, status: 'open' },
+            { status: 'assigned' },
+            { new: true }
+        );
+
+        if (!updatedGig) {
+            return res.status(400).json({ success: false, error: 'Gig is already assigned or closed' });
+        }
 
         // 2. Update Selected Bid Status
         bid.status = 'hired';
-        await bid.save({ session });
+        await bid.save();
 
         // 3. Reject all other bids for this gig
         await Bid.updateMany(
             { gigId: gig._id, _id: { $ne: bid._id } },
-            { status: 'rejected' },
-            { session }
+            { status: 'rejected' }
         );
-
-        await session.commitTransaction();
-        session.endSession();
 
         // 4. Real-time Notification
         try {
             const io = getIo();
             // Emit to the specific freelancer room
             io.to(bid.freelancerId.toString()).emit('notification', {
-                message: `You have been hired for ${gig.title}`,
-                gigId: gig._id,
-                gigTitle: gig.title
+                message: `You have been hired for ${updatedGig.title}`,
+                gigId: updatedGig._id,
+                gigTitle: updatedGig.title
             });
         } catch (socketError) {
             console.error('Socket notification failed:', socketError);
@@ -138,12 +148,31 @@ exports.hireFreelancer = async (req, res, next) => {
 
         res.status(200).json({
             success: true,
-            data: { gig, bid }
+            data: { gig: updatedGig, bid }
         });
 
     } catch (err) {
-        await session.abortTransaction();
-        session.endSession();
+        next(err);
+    }
+};
+
+// @desc    Get current freelancer's submitted bids
+// @route   GET /api/bids/my-bids
+// @access  Private
+exports.getMyBids = async (req, res, next) => {
+    try {
+        const bids = await Bid.find({ freelancerId: req.user.id })
+            .populate({
+                path: 'gigId',
+                populate: { path: 'ownerId', select: 'name email' }
+            });
+
+        res.status(200).json({
+            success: true,
+            count: bids.length,
+            data: bids
+        });
+    } catch (err) {
         next(err);
     }
 };

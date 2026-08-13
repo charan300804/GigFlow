@@ -8,6 +8,10 @@ exports.register = async (req, res, next) => {
     try {
         const { name, email, password, role } = req.body;
 
+        if (!name || !email || !password) {
+            return res.status(400).json({ success: false, error: 'Please provide name, email, and password' });
+        }
+
         // Create user
         const user = await User.create({
             name,
@@ -88,8 +92,8 @@ exports.logout = async (req, res, next) => {
 // Get token from model, create cookie and send response
 const sendTokenResponse = (user, statusCode, res) => {
     // Create token
-    const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, {
-        expiresIn: process.env.JWT_EXPIRE
+    const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET || 'secret1234567890', {
+        expiresIn: process.env.JWT_EXPIRE || '30d'
     });
 
     const options = {
