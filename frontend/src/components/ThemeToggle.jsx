@@ -10,8 +10,16 @@ const THEME_CHANGE_EVENT = 'gigflow-theme-change';
  */
 const getStoredTheme = () => {
   try {
-    if (typeof window !== 'undefined' && window.localStorage) {
-      return localStorage.getItem(STORAGE_KEY);
+    if (typeof window !== 'undefined') {
+      if (window.location && window.location.search.includes('theme=dark')) {
+        return 'dark';
+      }
+      if (window.location && window.location.search.includes('theme=light')) {
+        return 'light';
+      }
+      if (window.localStorage) {
+        return localStorage.getItem(STORAGE_KEY);
+      }
     }
   } catch {
     // Graceful fallback if localStorage throws SecurityError

@@ -11,7 +11,8 @@
     <script>
       (function() {
         try {
-          var stored = localStorage.getItem('gigflow-theme');
+          var urlTheme = window.location.search.includes('theme=dark') ? 'dark' : (window.location.search.includes('theme=light') ? 'light' : null);
+          var stored = urlTheme || localStorage.getItem('gigflow-theme');
           var theme = stored || 'light';
           var isDark = theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
           if (isDark) {

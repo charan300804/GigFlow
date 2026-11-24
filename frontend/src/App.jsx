@@ -41,19 +41,9 @@ function NavigationBar({ isAuthenticated, user, handleLogout }) {
 
   return (
     <>
-      {/* Sleek Minimal Announcement Bar */}
-      <div className="bg-[#FAF7F2] dark:bg-[#111218] border-b border-[#EAE2D5] dark:border-[#1E202C] py-1.5 px-4 text-center text-xs text-slate-600 dark:text-slate-400 font-normal flex items-center justify-center space-x-2">
-        <span className="w-1.5 h-1.5 rounded-full bg-[#FF5A1F]" />
-        <span>Zero platform commission on all verified contracts.</span>
-        <a href="#fee-calculator" className="text-[#FF5A1F] dark:text-[#FF8958] font-medium hover:underline inline-flex items-center space-x-0.5 ml-1">
-          <span>Compare fees</span>
-          <span>→</span>
-        </a>
-      </div>
-
-      <header className="sticky top-0 z-40 w-full px-4 sm:px-6 lg:px-8 pt-3 pb-2">
-        <div className="max-w-7xl mx-auto rounded-2xl glass-panel px-5 py-2.5 shadow-[0_2px_12px_-2px_rgba(20,20,22,0.04)] dark:shadow-none flex items-center justify-between transition-all duration-200 border border-[#EAE2D5] dark:border-[#232634]">
-          {/* Brand Logo */}
+      <header className="sticky top-0 z-40 w-full px-4 sm:px-6 lg:px-8 pt-4 pb-2">
+        <div className="max-w-7xl mx-auto rounded-2xl glass-panel px-6 py-3 shadow-[0_2px_12px_-2px_rgba(20,20,22,0.04)] dark:shadow-none flex items-center justify-between transition-all duration-200 border border-[#EAE2D5] dark:border-[#232634]">
+          {/* Brand Logo - Minimal & High Craft */}
           <Link to="/" className="flex items-center space-x-2.5 group focus:outline-none flex-shrink-0">
             <div className="w-9 h-9 rounded-xl bg-[#FF5A1F] text-white flex items-center justify-center font-display font-extrabold text-base shadow-[0_2px_8px_rgba(255,90,31,0.25)] group-hover:scale-105 transition-transform">
               GF.
@@ -62,60 +52,36 @@ function NavigationBar({ isAuthenticated, user, handleLogout }) {
               <span className="font-display font-bold text-lg tracking-tight text-[#141416] dark:text-white leading-tight">
                 GigFlow
               </span>
-              <span className="text-[10px] uppercase font-mono tracking-widest text-slate-500 font-medium">
+              <span className="text-[10px] uppercase font-bold tracking-widest text-[#FF5A1F] leading-none mt-0.5">
                 Marketplace
               </span>
             </div>
           </Link>
 
-          {/* Desktop Navigation Links (Minimal, Icon-Free, Professional) */}
-          <nav className="hidden md:flex items-center space-x-6 text-xs sm:text-sm font-medium" aria-label="Main Navigation">
+          {/* Desktop Centerpiece: Clean & Focused 'Explore Gigs' Pill */}
+          <div className="hidden md:flex items-center space-x-3">
             <Link
-              to="/"
-              className={`transition-colors py-1 ${
-                isActive('/')
-                  ? 'text-[#FF5A1F] dark:text-[#FF8958] font-semibold'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-[#141416] dark:hover:text-white'
-              }`}
+              to="/#explore-marketplace"
+              onClick={(e) => {
+                if (location.pathname === '/') {
+                  e.preventDefault();
+                  const el = document.getElementById('explore-marketplace');
+                  if (el) el.scrollIntoView({ behavior: 'smooth' });
+                }
+              }}
+              className="inline-flex items-center space-x-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-[#FF5A1F] dark:text-[#FF8958] bg-[#FFF5EE] dark:bg-[#FF5A1F]/10 border border-[#FFD9C7] dark:border-[#FF5A1F]/30 hover:bg-[#FFEADA] dark:hover:bg-[#FF5A1F]/20 hover:border-[#FF5A1F]/50 transition-all duration-200 shadow-sm"
             >
-              Explore Gigs
+              <Compass className="w-4 h-4 text-[#FF5A1F]" />
+              <span>Explore Gigs</span>
             </Link>
-
-            <a
-              href="#how-it-works"
-              className="text-slate-600 dark:text-slate-400 hover:text-[#141416] dark:hover:text-white transition-colors py-1"
-            >
-              How It Works
-            </a>
-
-            <a
-              href="#fee-calculator"
-              className="text-slate-600 dark:text-slate-400 hover:text-[#141416] dark:hover:text-white transition-colors py-1"
-            >
-              Fee Calculator
-            </a>
-
-            <a
-              href="#scope-estimator"
-              className="text-slate-600 dark:text-slate-400 hover:text-[#141416] dark:hover:text-white transition-colors py-1"
-            >
-              Scope Estimator
-            </a>
-
-            <a
-              href="#comparison-matrix"
-              className="text-slate-600 dark:text-slate-400 hover:text-[#141416] dark:hover:text-white transition-colors py-1"
-            >
-              Why GigFlow
-            </a>
 
             {isAuthenticated && (
               <>
                 <Link
                   to="/dashboard"
-                  className={`transition-colors py-1 ${
+                  className={`text-xs sm:text-sm font-semibold transition-colors py-1.5 px-3 rounded-lg ${
                     isActive('/dashboard')
-                      ? 'text-[#FF5A1F] dark:text-[#FF8958] font-semibold'
+                      ? 'text-[#FF5A1F] dark:text-[#FF8958] bg-[#FFF5EE] dark:bg-[#FF5A1F]/10 font-bold'
                       : 'text-slate-600 dark:text-slate-400 hover:text-[#141416] dark:hover:text-white'
                   }`}
                 >
@@ -125,35 +91,23 @@ function NavigationBar({ isAuthenticated, user, handleLogout }) {
                 {user?.role === 'client' && (
                   <Link
                     to="/gigs/create"
-                    className="text-emerald-700 dark:text-emerald-400 hover:underline transition-colors py-1 font-semibold"
+                    className="text-xs sm:text-sm font-semibold text-emerald-600 dark:text-emerald-400 hover:underline transition-colors py-1.5 px-2"
                   >
                     + Post Brief
                   </Link>
                 )}
               </>
             )}
-          </nav>
+          </div>
 
-          {/* Right Action Cluster (Clean, Spacious, Uncluttered) */}
-          <div className="hidden md:flex items-center space-x-3 flex-shrink-0">
-            {/* Minimal Search Icon Trigger */}
-            <a
-              href="#explore-marketplace"
-              className="p-2 rounded-xl text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white hover:bg-[#FAF7F2] dark:hover:bg-[#1C1E28] transition-colors"
-              title="Search contracts (⌘K)"
-              aria-label="Search contracts"
-            >
-              <Search className="w-4 h-4" />
-            </a>
-
+          {/* Right Action Cluster - Clean, Spacious, Minimal */}
+          <div className="hidden md:flex items-center space-x-4 flex-shrink-0">
             {/* Theme Switcher */}
             <ThemeToggle />
 
-            <div className="h-4 w-px bg-slate-200 dark:bg-slate-700 mx-1" />
-
             {isAuthenticated ? (
               <div className="flex items-center space-x-3">
-                <div className="flex items-center space-x-2 px-2.5 py-1 rounded-xl bg-[#FAF7F2] dark:bg-[#1C1E28] border border-[#EAE2D5] dark:border-[#2D3042]">
+                <div className="flex items-center space-x-2 px-3 py-1.5 rounded-xl bg-[#FAF7F2] dark:bg-[#1C1E28] border border-[#EAE2D5] dark:border-[#2D3042]">
                   <div className="w-6 h-6 rounded-lg bg-[#FFEFE5] dark:bg-[#2A2C37] text-[#FF5A1F] dark:text-[#FF8958] flex items-center justify-center font-bold text-xs uppercase">
                     {user?.name?.charAt(0) || 'U'}
                   </div>
@@ -173,17 +127,20 @@ function NavigationBar({ isAuthenticated, user, handleLogout }) {
                 </button>
               </div>
             ) : (
-              <div className="flex items-center space-x-3">
+              <div className="flex items-center space-x-4">
                 <Link
                   to="/login"
-                  className="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300 hover:text-[#141416] dark:hover:text-white transition-colors"
+                  className="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300 hover:text-[#FF5A1F] dark:hover:text-white transition-colors"
                 >
                   Sign In
                 </Link>
                 <Link to="/register">
-                  <ShinyButton variant="primary" className="!py-2 !px-4 !text-xs font-display">
+                  <button
+                    type="button"
+                    className="px-5 py-2.5 rounded-xl bg-[#FF5A1F] hover:bg-[#E04B14] text-white text-xs sm:text-sm font-bold shadow-[0_2px_10px_rgba(255,90,31,0.25)] transition-all hover:scale-[1.02] active:scale-[0.98]"
+                  >
                     Get Started
-                  </ShinyButton>
+                  </button>
                 </Link>
               </div>
             )}
