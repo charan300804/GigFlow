@@ -1,12 +1,36 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="antialiased">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' x1='0%' y1='0%' x2='100%' y2='100%'><stop offset='0%' stop-color='%236366F1'/><stop offset='50%' stop-color='%238B5CF6'/><stop offset='100%' stop-color='%2306B6D4'/></linearGradient></defs><rect width='100' height='100' rx='28' fill='url(%23g)'/><path d='M30 65 L45 35 L70 35 L55 65 Z' fill='%23ffffff' opacity='0.95'/><circle cx='68' cy='62' r='7' fill='%2334D399'/></svg>" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>frontend</title>
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#FAF7F2" />
+    <meta name="description" content="GigFlow is the modern freelance marketplace for exceptional software engineers and visionary product teams. Post projects, discover high-value gigs, and hire with zero commission fees." />
+    <title>GigFlow — The Modern Marketplace for Exceptional Developers</title>
+    <script>
+      (function() {
+        try {
+          var stored = localStorage.getItem('gigflow-theme');
+          var theme = stored || 'light';
+          var isDark = theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          if (isDark) {
+            document.documentElement.classList.add('dark');
+            document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', 'dark');
+            document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#0F1015');
+          } else {
+            document.documentElement.classList.remove('dark');
+            document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', 'light');
+            document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#FAF7F2');
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,400..700&family=Poppins:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   </head>
-  <body>
+  <body class="bg-[#FAF7F2] text-[#141416] dark:bg-[#0F1015] dark:text-[#F3F4F6] selection:bg-[#FF5A1F] selection:text-white transition-colors duration-200">
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

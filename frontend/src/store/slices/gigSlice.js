@@ -2,6 +2,7 @@ import { createSlice } from '@reduxjs/toolkit';
 
 const initialState = {
     gigs: [],
+    myGigs: [],
     currentGig: null,
     loading: false,
     error: null,
@@ -42,6 +43,9 @@ const gigSlice = createSlice({
         createGigSuccess: (state, action) => {
             state.loading = false;
             state.gigs.unshift(action.payload); // Add new gig to the beginning
+            if (state.myGigs) {
+                state.myGigs.unshift(action.payload);
+            }
         },
         createGigFailure: (state, action) => {
             state.loading = false;
@@ -70,7 +74,7 @@ const gigSlice = createSlice({
         },
         fetchMyGigsSuccess: (state, action) => {
             state.loading = false;
-            state.gigs = action.payload; // Or store in separate state.myGigs
+            state.myGigs = action.payload;
         },
         fetchMyGigsFailure: (state, action) => {
             state.loading = false;

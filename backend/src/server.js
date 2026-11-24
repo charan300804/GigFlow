@@ -18,6 +18,9 @@ connectDB();
 const app = express();
 const server = http.createServer(app);
 
+// Trust proxy for production reverse proxy setup
+app.set('trust proxy', 1);
+
 // Initialize Socket.io
 const io = initSocket(server);
 
@@ -28,6 +31,15 @@ app.use(cors({
     origin: process.env.CLIENT_URL || "http://localhost:5173",
     credentials: true
 }));
+
+// Health check endpoint
+app.get('/api/health', (req, res) => {
+    res.status(200).json({
+        status: 'ok',
+        uptime: process.uptime(),
+        timestamp: new Date().toISOString()
+    });
+});
 
 // Mount routers
 app.use('/api/auth', authRoutes);

@@ -51,11 +51,12 @@ exports.getGigs = async (req, res, next) => {
         // Only return open gigs
         let findQuery = { status: 'open' };
 
-        // Optional Search by Title or Description
+        // Optional Search by Title or Description (sanitized to prevent ReDoS attacks)
         if (req.query.search) {
+            const sanitizedSearch = String(req.query.search).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
             findQuery.$or = [
-                { title: { $regex: req.query.search, $options: 'i' } },
-                { description: { $regex: req.query.search, $options: 'i' } }
+                { title: { $regex: sanitizedSearch, $options: 'i' } },
+                { description: { $regex: sanitizedSearch, $options: 'i' } }
             ];
         }
 

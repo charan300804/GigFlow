@@ -33,6 +33,14 @@ describe('authSlice Reducer', () => {
         expect(actual.isAuthenticated).toBe(true);
     });
 
+    it('should handle registerSuccess', () => {
+        const userObj = { _id: '456', name: 'Jane Doe', role: 'client' };
+        const actual = authReducer(initialState, registerSuccess(userObj));
+        expect(actual.loading).toBe(false);
+        expect(actual.user).toEqual(userObj);
+        expect(actual.isAuthenticated).toBe(true);
+    });
+
     it('should handle loginFailure', () => {
         const actual = authReducer(initialState, loginFailure('Invalid credentials'));
         expect(actual.loading).toBe(false);

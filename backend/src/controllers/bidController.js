@@ -111,26 +111,76 @@ exports.hireFreelancer = async (req, res, next) => {
             return res.status(400).json({ success: false, error: 'Gig is already assigned or closed' });
         }
 
-        // 1. Atomic Update Gig Status
-        const updatedGig = await Gig.findOneAndUpdate(
-            { _id: gig._id, status: 'open' },
-            { status: 'assigned' },
-            { new: true }
-        );
+        const executeUpdates = async (session) => {
+            const opts = session ? { session } : {};
 
-        if (!updatedGig) {
-            return res.status(400).json({ success: false, error: 'Gig is already assigned or closed' });
+            const updatedGig = await Gig.findOneAndUpdate(
+                { _id: gig._id, status: 'open' },
+                { status: 'assigned' },
+                { new: true, ...opts }
+            );
+
+            if (!updatedGig) {
+                return { error: 'Gig is already assigned or closed', status: 400 };
+            }
+
+            bid.status = 'hired';
+            await bid.save(opts);
+
+            await Bid.updateMany(
+                { gigId: gig._id, _id: { $ne: bid._id } },
+                { status: 'rejected' },
+                opts
+            );
+
+            return { updatedGig };
+        };
+
+        let session = null;
+        let updatedGig;
+
+        try {
+            session = await mongoose.startSession();
+            session.startTransaction();
+
+            const result = await executeUpdates(session);
+            if (result.error) {
+                await session.abortTransaction();
+                session.endSession();
+                return res.status(result.status).json({ success: false, error: result.error });
+            }
+
+            await session.commitTransaction();
+            session.endSession();
+            updatedGig = result.updatedGig;
+        } catch (transError) {
+            if (session) {
+                try {
+                    await session.abortTransaction();
+                } catch (_) {}
+                session.endSession();
+            }
+
+            // Check if error is due to transactions not supported in standalone dev mode
+            const isUnsupported =
+                transError.code === 20 ||
+                (transError.message && (
+                    transError.message.includes('replica set') ||
+                    transError.message.includes('Transaction numbers are only allowed') ||
+                    transError.message.includes('standalone')
+                ));
+
+            if (isUnsupported) {
+                // Graceful fallback if transactions aren't supported in standalone dev mode
+                const result = await executeUpdates(null);
+                if (result.error) {
+                    return res.status(result.status).json({ success: false, error: result.error });
+                }
+                updatedGig = result.updatedGig;
+            } else {
+                throw transError;
+            }
         }
-
-        // 2. Update Selected Bid Status
-        bid.status = 'hired';
-        await bid.save();
-
-        // 3. Reject all other bids for this gig
-        await Bid.updateMany(
-            { gigId: gig._id, _id: { $ne: bid._id } },
-            { status: 'rejected' }
-        );
 
         // 4. Real-time Notification
         try {

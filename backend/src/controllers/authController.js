@@ -78,9 +78,12 @@ exports.getMe = async (req, res, next) => {
 // @route   GET /api/auth/logout
 // @access  Private
 exports.logout = async (req, res, next) => {
+    const isProd = process.env.NODE_ENV === 'production';
     res.cookie('token', 'none', {
         expires: new Date(Date.now() + 10 * 1000),
-        httpOnly: true
+        httpOnly: true,
+        secure: isProd,
+        sameSite: isProd ? 'none' : 'lax'
     });
 
     res.status(200).json({
@@ -96,16 +99,15 @@ const sendTokenResponse = (user, statusCode, res) => {
         expiresIn: process.env.JWT_EXPIRE || '30d'
     });
 
+    const isProd = process.env.NODE_ENV === 'production';
     const options = {
         expires: new Date(
             Date.now() + 30 * 24 * 60 * 60 * 1000 // 30 days
         ),
-        httpOnly: true
+        httpOnly: true,
+        secure: isProd,
+        sameSite: isProd ? 'none' : 'lax'
     };
-
-    if (process.env.NODE_ENV === 'production') {
-        options.secure = true;
-    }
 
     res
         .status(statusCode)
